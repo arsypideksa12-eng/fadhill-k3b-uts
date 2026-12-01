@@ -1,0 +1,275 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'sku', 'name', 'category', 'price', 'stock',
+          'material', 'dimensions', 'description', 'imageKey',
+          'featured', 'active', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'sku', 'name', 'category', 'price', 'stock',
+          'material', 'dimensions', 'description', 'imageKey',
+          'featured', 'active', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 32
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category in ['Ruang Tamu', 'Ruang Makan', 'Kamar Tidur & Kerja']
+        && data.price is number && data.price > 0 && data.price <= 500000000
+        && data.stock is number && data.stock >= 0 && data.stock <= 10000
+        && data.material is string && data.material.size() >= 2 && data.material.size() <= 100
+        && data.dimensions is string && data.dimensions.size() >= 2 && data.dimensions.size() <= 80
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 1000
+        && data.imageKey is string && data.imageKey.size() >= 2 && data.imageKey.size() <= 300
+        && data.featured is bool
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'demoEmail', 'phone', 'city', 'address',
+          'role', 'demoPassword', 'isDemo', 'authUid',
+          'totalOrders', 'totalSpent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'demoEmail', 'phone', 'city', 'address',
+          'role', 'demoPassword', 'isDemo', 'authUid',
+          'totalOrders', 'totalSpent', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.demoEmail is string && data.demoEmail.size() >= 5 && data.demoEmail.size() <= 120
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 30
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 300
+        && data.role in ['customer', 'admin']
+        && data.demoPassword is string && data.demoPassword.size() >= 4 && data.demoPassword.size() <= 64
+        && data.isDemo is bool && data.isDemo == true
+        && data.authUid is string && data.authUid.size() <= 128
+        && data.totalOrders is number && data.totalOrders >= 0 && data.totalOrders <= 100000
+        && data.totalSpent is number && data.totalSpent >= 0 && data.totalSpent <= 10000000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'productName', 'category', 'price', 'quantity', 'subtotal', 'imageKey'])
+        && item.keys().hasOnly(['productId', 'productName', 'category', 'price', 'quantity', 'subtotal', 'imageKey'])
+        && isValidId(item.productId)
+        && item.productName is string && item.productName.size() >= 2 && item.productName.size() <= 120
+        && item.category is string && item.category.size() >= 2 && item.category.size() <= 40
+        && item.price is number && item.price > 0
+        && item.quantity is number && item.quantity >= 1 && item.quantity <= 100
+        && item.subtotal is number && item.subtotal > 0
+        && item.imageKey is string && item.imageKey.size() >= 2 && item.imageKey.size() <= 300;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'orderNumber', 'customerId', 'customerName', 'customerEmail',
+          'customerPhone', 'shippingAddress', 'shippingCity', 'paymentMethod',
+          'items', 'subtotal', 'shippingFee', 'totalAmount',
+          'status', 'paymentStatus', 'notes', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderNumber', 'customerId', 'customerName', 'customerEmail',
+          'customerPhone', 'shippingAddress', 'shippingCity', 'paymentMethod',
+          'items', 'subtotal', 'shippingFee', 'totalAmount',
+          'status', 'paymentStatus', 'notes', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32
+        && isValidId(data.customerId)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.customerEmail is string && data.customerEmail.size() >= 5 && data.customerEmail.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 5 && data.customerPhone.size() <= 30
+        && data.shippingAddress is string && data.shippingAddress.size() >= 4 && data.shippingAddress.size() <= 350
+        && data.shippingCity is string && data.shippingCity.size() >= 2 && data.shippingCity.size() <= 80
+        && data.paymentMethod in ['Transfer Bank BCA', 'Transfer Bank Mandiri', 'QRIS Studio', 'Virtual Account BNI']
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 20
+        && isValidOrderItem(data.items[0])
+        && data.subtotal is number && data.subtotal > 0 && data.subtotal <= 5000000000
+        && data.shippingFee is number && data.shippingFee >= 0 && data.shippingFee <= 50000000
+        && data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 5050000000
+        && data.status in ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan', 'Ditolak']
+        && data.paymentStatus in ['Belum Bayar', 'Menunggu Approval', 'Disetujui', 'Ditolak']
+        && data.notes is string && data.notes.size() <= 400
+        && data.isDemo is bool && data.isDemo == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentProof(data) {
+      return data.keys().hasAll([
+          'id', 'orderId', 'orderNumber', 'customerId', 'customerName',
+          'bankName', 'accountHolder', 'transferAmount', 'transferDate',
+          'referenceCode', 'proofImageData', 'status', 'reviewedBy',
+          'reviewNote', 'isDemo', 'createdAt', 'reviewedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderId', 'orderNumber', 'customerId', 'customerName',
+          'bankName', 'accountHolder', 'transferAmount', 'transferDate',
+          'referenceCode', 'proofImageData', 'status', 'reviewedBy',
+          'reviewNote', 'isDemo', 'createdAt', 'reviewedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.orderId)
+        && data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32
+        && isValidId(data.customerId)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.bankName is string && data.bankName.size() >= 2 && data.bankName.size() <= 60
+        && data.accountHolder is string && data.accountHolder.size() >= 2 && data.accountHolder.size() <= 100
+        && data.transferAmount is number && data.transferAmount > 0 && data.transferAmount <= 5050000000
+        && data.transferDate is string && data.transferDate.size() >= 4 && data.transferDate.size() <= 40
+        && data.referenceCode is string && data.referenceCode.size() >= 2 && data.referenceCode.size() <= 80
+        && data.proofImageData is string && data.proofImageData.size() >= 10 && data.proofImageData.size() <= 450000
+        && data.status in ['Menunggu Approval', 'Disetujui', 'Ditolak']
+        && data.reviewedBy is string && data.reviewedBy.size() <= 100
+        && data.reviewNote is string && data.reviewNote.size() <= 300
+        && data.isDemo is bool && data.isDemo == true
+        && data.createdAt is timestamp
+        && data.reviewedAt is timestamp;
+    }
+
+    // Connection check path
+    match /test/connection {
+      allow get: if request.time != null;
+    }
+
+    // Products catalog
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if request.time != null;
+
+      allow create: if isValidId(productId)
+        && incoming().id == productId
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Checkout stock decrement
+          incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt']) ||
+          // Action: Admin catalog edit
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sku', 'name', 'category', 'price', 'stock',
+            'material', 'dimensions', 'description', 'imageKey',
+            'featured', 'active', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(productId) && resource != null && existing().id == productId;
+    }
+
+    // Demo Customers & Admin accounts
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && (resource == null || existing().isDemo == true || (isSignedIn() && existing().authUid == request.auth.uid));
+      allow list: if existing().isDemo == true;
+
+      allow create: if isValidId(customerId)
+        && incoming().id == customerId
+        && isValidCustomer(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(customerId)
+        && isValidCustomer(incoming())
+        && incoming().id == existing().id
+        && incoming().isDemo == existing().isDemo
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Order stats update
+          incoming().diff(existing()).affectedKeys().hasOnly(['totalOrders', 'totalSpent', 'updatedAt']) ||
+          // Action: Profile update
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'city', 'address', 'updatedAt'])
+        );
+    }
+
+    // Customer Orders
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (resource == null || existing().isDemo == true);
+      allow list: if existing().isDemo == true;
+
+      allow create: if isValidId(orderId)
+        && incoming().id == orderId
+        && isValidOrder(incoming())
+        && incoming().status == 'Menunggu Pembayaran'
+        && incoming().paymentStatus == 'Belum Bayar'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/customers/$(incoming().customerId));
+
+      allow update: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == existing().id
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().customerId == existing().customerId
+        && incoming().isDemo == existing().isDemo
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Customer submits payment proof
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt']) ||
+          // Action: Admin updates fulfillment / payment approval
+          (existing().status != 'Selesai' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'notes', 'updatedAt']))
+        );
+    }
+
+    // Payment Proofs for Admin Approval
+    match /paymentProofs/{proofId} {
+      allow get: if isValidId(proofId) && (resource == null || existing().isDemo == true);
+      allow list: if existing().isDemo == true;
+
+      allow create: if isValidId(proofId)
+        && incoming().id == proofId
+        && isValidPaymentProof(incoming())
+        && incoming().status == 'Menunggu Approval'
+        && incoming().createdAt == request.time
+        && incoming().reviewedAt == request.time
+        && exists(/databases/$(database)/documents/orders/$(incoming().orderId));
+
+      allow update: if isValidId(proofId)
+        && isValidPaymentProof(incoming())
+        && incoming().id == existing().id
+        && incoming().orderId == existing().orderId
+        && incoming().customerId == existing().customerId
+        && incoming().isDemo == existing().isDemo
+        && incoming().createdAt == existing().createdAt
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'reviewedAt']);
+    }
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Furniture catalog item with live stock count and category classification",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Ruang Tamu", "Ruang Makan", "Kamar Tidur & Kerja"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "dimensions": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "imageKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "name",
+        "category",
+        "price",
+        "stock",
+        "material",
+        "dimensions",
+        "description",
+        "imageKey",
+        "featured",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Demo customer or admin account profile stored in Firestore",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "demoEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "address": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin"]
+        },
+        "demoPassword": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "authUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "totalOrders": {
+          "type": "number"
+        },
+        "totalSpent": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "demoEmail",
+        "phone",
+        "city",
+        "address",
+        "role",
+        "demoPassword",
+        "isDemo",
+        "authUid",
+        "totalOrders",
+        "totalSpent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer furniture order with line items, shipping address, and payment status",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "shippingAddress": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 350
+        },
+        "shippingCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Transfer Bank BCA", "Transfer Bank Mandiri", "QRIS Studio", "Virtual Account BNI"]
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "shippingFee": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu Pembayaran", "Menunggu Verifikasi", "Diproses", "Dikirim", "Selesai", "Dibatalkan", "Ditolak"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Belum Bayar", "Menunggu Approval", "Disetujui", "Ditolak"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "customerId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingAddress",
+        "shippingCity",
+        "paymentMethod",
+        "items",
+        "subtotal",
+        "shippingFee",
+        "totalAmount",
+        "status",
+        "paymentStatus",
+        "notes",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentProof": {
+      "title": "PaymentProof",
+      "description": "Uploaded bank transfer receipt and admin verification decision",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "bankName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "accountHolder": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "transferAmount": {
+          "type": "number"
+        },
+        "transferDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "proofImageData": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 450000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu Approval", "Disetujui", "Ditolak"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "reviewNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "orderNumber",
+        "customerId",
+        "customerName",
+        "bankName",
+        "accountHolder",
+        "transferAmount",
+        "transferDate",
+        "referenceCode",
+        "proofImageData",
+        "status",
+        "reviewedBy",
+        "reviewNote",
+        "isDemo",
+        "createdAt",
+        "reviewedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalog of furniture products with live inventory and pricing"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Demo customer and admin practice profiles"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer furniture orders and real-time fulfillment state"
+    },
+    "/paymentProofs/{proofId}": {
+      "schema": { "$ref": "#/entities/PaymentProof" },
+      "description": "Customer payment transfer proofs awaiting or receiving admin approval"
+    }
+  }
+}

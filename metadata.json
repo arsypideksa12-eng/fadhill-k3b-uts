@@ -1,0 +1,8 @@
+{
+  "name": "NusaKarya Living",
+  "description": "Marketplace furniture kayu jati & studio desain interior modern dengan shopping cart real-time dan panel admin terintegrasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
